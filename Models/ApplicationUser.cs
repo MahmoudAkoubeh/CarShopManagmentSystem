@@ -4,6 +4,6 @@ namespace CarShopManagmentSystem.Web.Models
 {
     public class ApplicationUser : IdentityUser
     {
-        // Future custom fields: FullName, NationalId, etc.
+        public string? FullName { get; set; }
     }
 }

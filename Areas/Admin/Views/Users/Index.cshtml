@@ -1,0 +1,51 @@
+﻿@{
+    Layout = "_Layout";
+}
+
+@model IEnumerable<CarShopManagmentSystem.Web.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Employees";
+}
+<h2 class="mb-3">Employees</h2>
+
+<p>
+    <a class="btn btn-primary" asp-action="CreateEmployee">+ Create Employee</a>
+</p>
+
+@if (TempData["ok"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["err"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Full Name</th>
+            <th style="width:240px;"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Email</td>
+                <td>@u.PhoneNumber</td>
+                <td>@u.FullName</td> @* احذف لو ما عندك الخاصية *@
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@u.Id">Edit</a>
+                    <a class="btn btn-sm btn-outline-warning" asp-action="ResetPassword" asp-route-id="@u.Id">Reset Password</a>
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('متأكد من حذف هذا الحساب؟');">
+                        <input type="hidden" name="id" value="@u.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

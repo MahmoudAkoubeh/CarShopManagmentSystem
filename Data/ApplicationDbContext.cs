@@ -22,11 +22,17 @@ namespace CarShopManagmentSystem.Web.Data
             b.Entity<Car>().Property(x => x.Model).IsRequired().HasMaxLength(80);
             b.Entity<Car>().Property(x => x.Status).HasDefaultValue(CarStatus.Available);
             b.Entity<Car>().Property(x => x.RowVersion).IsRowVersion();
-
+            b.Entity<Car>().Property(x => x.CostPrice).HasPrecision(18, 2);
+            b.Entity<Car>().Property(x => x.AskingPrice).HasPrecision(18, 2);
+            b.Entity<Car>().Property(x => x.SellingPrice).HasPrecision(18, 2);
             b.Entity<CarImage>().HasOne(ci => ci.Car).WithMany(c => c.Images).HasForeignKey(ci => ci.CarId);
 
             b.Entity<Booking>().HasIndex(x => new { x.CarId, x.Status });
             b.Entity<Sale>().HasIndex(x => x.CreatedAt);
+            b.Entity<Sale>().Property(x => x.SalePrice).HasPrecision(18, 2);
+            b.Entity<Sale>().Property(x => x.CostPriceSnapshot).HasPrecision(18, 2);
+            b.Entity<Sale>().Property(x => x.Profit).HasPrecision(18, 2);
         }
     }
-}
+    }
+

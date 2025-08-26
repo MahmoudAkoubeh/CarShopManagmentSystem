@@ -1,1 +1,22 @@
-/* custom styles */
+:root {
+    --brand: #0ea5e9; /* sky-500 */
+    --brand-dark: #0284c7; /* sky-600 */
+}
+
+.gradient-header {
+    background: linear-gradient(90deg, var(--brand-dark), var(--brand));
+}
+
+.hover-white:hover {
+    color: #fff !important;
+}
+
+.navbar .nav-link.active {
+    font-weight: 600;
+}
+
+.card {
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 6px 20px rgba(2,132,199,.08);
+}
