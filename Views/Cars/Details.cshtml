@@ -1,0 +1,128 @@
+﻿@model CarShopManagmentSystem.Web.Models.Car
+
+@{
+    ViewData["Title"] = "Car Details";
+
+    bool isAdmin = User.IsInRole("Admin");
+    bool isEmployee = User.IsInRole("Employee");
+    string returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="container my-4">
+    <h2>Car Details</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            @if (Model.Images != null && Model.Images.Any())
+            {
+                <div id="carouselCarImages" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        @for (int i = 0; i < Model.Images.Count; i++)
+                        {
+                            var img = Model.Images[i];
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <img class="d-block w-100" src="@img.FilePath" alt="Car Image @(i + 1)">
+                            </div>
+                        }
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselCarImages" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carouselCarImages" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            }
+            else
+            {
+                <img src="/images/no-image.png" class="img-fluid" alt="No Image Available" />
+            }
+        </div>
+
+        <div class="col-md-6">
+            <dl class="row">
+                <dt class="col-5">Manufacturer</dt>
+                <dd class="col-7 d-flex align-items-center">
+                    @if (!string.IsNullOrEmpty(Model.Manufacturer?.LogoPath))
+                    {
+                        <img src="/@Model.Manufacturer.LogoPath" style="height:30px; margin-right:5px;" />
+                        <span>@Model.Manufacturer?.Name</span>
+                    }
+                </dd>
+
+                <dt class="col-5">SubBrand</dt>
+                <dd class="col-7">@Model.SubBrand?.Name</dd>
+
+                <dt class="col-5">Model</dt>
+                <dd class="col-7">@Model.Model</dd>
+
+
+                <dt class="col-5">Year</dt>
+                <dd class="col-7">@Model.Year</dd>
+
+                <dt class="col-5">Used?</dt>
+                <dd class="col-7">@Model.IsUsed</dd>
+
+                <dt class="col-5">Kilometers</dt>
+                <dd class="col-7">@Model.Kilometers</dd>
+
+                <dt class="col-5">Purchase Date</dt>
+                <dd class="col-7">@Model.PurchaseDate?.ToString("yyyy-MM-dd")</dd>
+
+                @if (isAdmin)
+                {
+                    <dt class="col-5">Cost Price</dt>
+                    <dd class="col-7">@Model.CostPrice?.ToString("C")</dd>
+
+                    <dt class="col-5">Estimated Price Min</dt>
+                    <dd class="col-7">@Model.EstimatedPriceMin?.ToString("C")</dd>
+
+                    <dt class="col-5">Estimated Price Max</dt>
+                    <dd class="col-7">@Model.EstimatedPriceMax?.ToString("C")</dd>
+                }
+                else
+                {
+                    <dt class="col-5">Estimated Price</dt>
+                    <dd class="col-7">@Model.EstimatedPriceMax?.ToString("C")</dd>
+                }
+
+                <dt class="col-5">Engine Capacity (cc)</dt>
+                <dd class="col-7">@Model.EngineCapacityCc</dd>
+
+                <dt class="col-5">Engine Type</dt>
+                <dd class="col-7">@Model.EngineType</dd>
+
+                <dt class="col-5">Body Type</dt>
+                <dd class="col-7">@Model.BodyType</dd>
+
+                <dt class="col-5">Color</dt>
+                <dd class="col-7">@Model.Color</dd>
+
+                @if (Model.HasWarranty)
+                {
+                    <dt class="col-5">Warranty</dt>
+                    <dd class="col-7">@Model.WarrantyMonths months</dd>
+                }
+
+                <dt class="col-5">Description</dt>
+                <dd class="col-7">@Model.Description</dd>
+
+                <dt class="col-5">Status</dt>
+                <dd class="col-7">@Model.Status</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+
+        @if (!string.IsNullOrEmpty(returnUrl))
+        {
+            <a href="@returnUrl" class="btn btn-secondary">Back</a>
+        }
+        else
+        {
+            <a href="@returnUrl" class="btn btn-secondary">Back</a>
+        }
+    </div>
+</div>

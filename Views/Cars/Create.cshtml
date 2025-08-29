@@ -1,0 +1,188 @@
+﻿@model CarShopManagmentSystem.Web.Models.Car
+
+<h2>Create Car</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <!-- Manufacturer -->
+    <div class="form-group mb-3">
+        <label asp-for="ManufacturerId">Manufacturer</label>
+        <div class="d-flex align-items-center gap-2">
+            <select asp-for="ManufacturerId" class="form-control" id="manufacturerSelect"
+                    asp-items="@(ViewData["ManufacturerId"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>()))">
+                <option value="">-- Select Brand --</option>
+            </select>
+            <!-- تحديث مسار الصورة ليطابق مجلد logos -->
+            <img id="manufacturerLogo" src="/logos/no-logo.png" style="height:40px;" alt="Manufacturer Logo" />
+        </div>
+    </div>
+
+    <!-- SubBrand -->
+    <div class="form-group mb-3">
+        <label asp-for="SubBrandId">SubBrand / Type</label>
+        <select asp-for="SubBrandId" class="form-control" id="subBrandSelect"
+                asp-items="@(ViewData["SubBrandId"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>()))">
+            <option value="">-- Select SubBrand --</option>
+        </select>
+    </div>
+
+    <!-- Model -->
+    <div class="form-group mb-3">
+        <label asp-for="Model">Model</label>
+        <input asp-for="Model" class="form-control" />
+    </div>
+
+
+    <!-- Year -->
+    <div class="form-group mb-3">
+        <label asp-for="Year">Model Year</label>
+        <input asp-for="Year" class="form-control" type="number" />
+    </div>
+
+    <!-- IsUsed -->
+    <div class="form-check mb-3">
+        <input asp-for="IsUsed" class="form-check-input" />
+        <label asp-for="IsUsed" class="form-check-label">Used?</label>
+    </div>
+
+    <!-- Kilometers -->
+    <div class="form-group mb-3">
+        <label asp-for="Kilometers"></label>
+        <input asp-for="Kilometers" class="form-control" type="number" />
+    </div>
+
+    <!-- PurchaseDate -->
+    <div class="form-group mb-3">
+        <label asp-for="PurchaseDate"></label>
+        <input asp-for="PurchaseDate" class="form-control" type="date" />
+    </div>
+
+    <!-- Prices -->
+    <div class="form-group mb-3">
+        <label asp-for="CostPrice"></label>
+        <input asp-for="CostPrice" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Estimated Price Min</label>
+        <input asp-for="EstimatedPriceMin" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Estimated Price Max</label>
+        <input asp-for="EstimatedPriceMax" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="SellingPrice"></label>
+        <input asp-for="SellingPrice" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <!-- Engine -->
+    <div class="form-group mb-3">
+        <label asp-for="EngineCapacityCc">Engine Capacity (cc)</label>
+        <input asp-for="EngineCapacityCc" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="EngineType">Engine Type</label>
+        <select asp-for="EngineType" class="form-control" asp-items="Html.GetEnumSelectList<CarShopManagmentSystem.Web.Models.EngineType>()"></select>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="BodyType">Body Type</label>
+        <select asp-for="BodyType" class="form-control" asp-items="Html.GetEnumSelectList<CarShopManagmentSystem.Web.Models.BodyType>()"></select>
+    </div>
+
+    <!-- Color -->
+    <div class="form-group mb-3">
+        <label asp-for="Color"></label>
+        <input asp-for="Color" class="form-control" />
+    </div>
+
+    <!-- Warranty -->
+    <div class="form-check mb-3">
+        <input asp-for="HasWarranty" class="form-check-input" id="hasWarrantyCheckbox" />
+        <label asp-for="HasWarranty" class="form-check-label">Has Warranty?</label>
+    </div>
+
+    <div class="form-group mb-3" id="warrantyMonthsDiv" style="display:none;">
+        <label asp-for="WarrantyMonths">Warranty Months</label>
+        <input asp-for="WarrantyMonths" class="form-control" type="number" />
+    </div>
+
+    <!-- Description -->
+    <div class="form-group mb-3">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+
+    <!-- Upload Images -->
+    <div class="form-group mb-3">
+        <label>Upload Images</label>
+        <input type="file" name="CarImages" class="form-control" multiple />
+    </div>
+
+    <!-- Post -->
+    <div class="form-check mb-3">
+        <input asp-for="IsPosted" class="form-check-input" />
+        <label asp-for="IsPosted" class="form-check-label">Post to Home</label>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-controller="Cars" asp-action="Gallery" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // عرض/إخفاء Warranty
+        const warrantyCheckbox = document.getElementById("hasWarrantyCheckbox");
+        const warrantyDiv = document.getElementById("warrantyMonthsDiv");
+        warrantyCheckbox.addEventListener("change", function () {
+            warrantyDiv.style.display = this.checked ? "block" : "none";
+        });
+
+        // عند اختيار Manufacturer
+        document.getElementById("manufacturerSelect").addEventListener("change", function () {
+            const manufacturerId = this.value;
+
+            // تحديث الشعار
+            fetch(`/Cars/GetManufacturerLogo?manufacturerId=${manufacturerId}`)
+                .then(res => res.json())
+                .then(data => {
+                    // تعديل المسار ليبحث في مجلد logos
+                    const logoPath = data.logoPath ? `/${data.logoPath}` : '/logos/no-logo.png';
+                    document.getElementById("manufacturerLogo").src = logoPath;
+                });
+
+            // تحميل SubBrands
+            fetch(`/Cars/GetSubBrands?manufacturerId=${manufacturerId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const subBrandSelect = document.getElementById("subBrandSelect");
+                    subBrandSelect.innerHTML = `<option value="">-- Select SubBrand --</option>`;
+                    data.forEach(sb => {
+                        subBrandSelect.innerHTML += `<option value="${sb.id}">${sb.name}</option>`;
+                    });
+
+                    // إعادة ضبط Models
+                    document.getElementById("modelSelect").innerHTML = `<option value="">-- Select Model --</option>`;
+                });
+        });
+
+        // عند اختيار SubBrand
+        document.getElementById("subBrandSelect").addEventListener("change", function () {
+            const subBrandId = this.value;
+
+            fetch(`/Cars/GetCarModels?subBrandId=${subBrandId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const modelSelect = document.getElementById("modelSelect");
+                    modelSelect.innerHTML = `<option value="">-- Select Model --</option>`;
+                    data.forEach(m => {
+                        modelSelect.innerHTML += `<option value="${m.id}">${m.name}</option>`;
+                    });
+                });
+        });
+    </script>
+}

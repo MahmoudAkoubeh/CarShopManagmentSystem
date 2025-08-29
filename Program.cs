@@ -1,5 +1,7 @@
-﻿using CarShopManagmentSystem.Web.Data;
+using CarShopManagmentSystem.Web.Data;
 using CarShopManagmentSystem.Web.Models;
+using CarShopManagmentSystem.Web.Services;
+using CarShopManagmentSystem.Web.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,8 +21,11 @@ builder.Services
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter(); // <-- جديد
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ICarService, CarService>();
+builder.Services.AddScoped<IManufacturerService, ManufacturerService>();
 
 var app = builder.Build();
+
 
 if (app.Environment.IsDevelopment())
 {

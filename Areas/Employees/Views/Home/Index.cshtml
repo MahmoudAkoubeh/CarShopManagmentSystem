@@ -1,6 +1,168 @@
+﻿@using CarShopManagmentSystem.Web.Models
+@model CarShopManagmentSystem.Web.Models.ViewModels.EmployeeCarsViewModel
+
 @{
-    ViewData["Title"] = "Employees";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Employee Car Management";
 }
-<h2>Employees</h2>
-<h2>from this page the employee can see and add cars </h2>
-<p>View booked cars and search inventory (to be implemented by teammates).</p>
+
+<style>
+    body {
+        background: linear-gradient(to right, #f0f4f8, #e2eafc);
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    .card {
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background-color: #ffffff;
+    }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+    .card-img-top {
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        height: 200px;
+        object-fit: cover;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .filter-card {
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<div class="container py-4" style="max-width: 1200px;">
+    <h2 class="mb-3">🚘 Employee Dashboard</h2>
+
+    <!-- Filter Section -->
+    <div class="card mb-4 filter-card">
+        <div class="card-header bg-light fw-bold">🔎 Filter Cars</div>
+        <div class="card-body">
+            <form method="get" id="filterForm">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Manufacturer</label>
+                        <select name="selectedManufacturerId" id="selectedManufacturerId" class="form-select">
+                            <option value="">-- All --</option>
+                            @foreach (var m in Model.Manufacturers)
+                            {
+                                <option value="@m.Id" selected="@(Model.SelectedManufacturerId == m.Id ? "selected" : null)">@m.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Status</label>
+                        <select name="selectedStatus" id="selectedStatus" class="form-select">
+                            <option value="">-- All --</option>
+                            @foreach (CarStatus status in Enum.GetValues(typeof(CarStatus)))
+                            {
+                                <option value="@status" selected="@(Model.SelectedStatus == status ? "selected" : null)">@status</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script>
+            document.getElementById('selectedManufacturerId').addEventListener('change', function () {
+                document.getElementById('filterForm').submit();
+            });
+            document.getElementById('selectedStatus').addEventListener('change', function () {
+                document.getElementById('filterForm').submit();
+            });
+        </script>
+    }
+
+    <!-- Cars List -->
+    <h4 class="mb-3">🧾 Car Inventory</h4>
+    @if (Model.Cars != null && Model.Cars.Any())
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+            @foreach (var car in Model.Cars)
+            {
+                var booking = Model.Bookings.FirstOrDefault(b => b.CarId == car.Id);
+                var sale = Model.Sales.FirstOrDefault(s => s.CarId == car.Id);
+
+                <div class="col">
+                    <div class="card h-100">
+                        <img src="@(car.Images?.FirstOrDefault()?.FilePath ?? "/images/no-image.png")" class="card-img-top" />
+
+                        <div class="card-body">
+                            <h5 class="card-title">@car.Model (@car.Year)</h5>
+                            <div class="d-flex align-items-center mb-2">
+                                @if (!string.IsNullOrEmpty(car.Manufacturer?.LogoPath))
+                                {
+                                    <img src="/@car.Manufacturer.LogoPath" style="height:40px; margin-right:8px;" />
+                                }
+                                <span style="font-size:0.9rem; font-weight:500;">@car.Manufacturer?.Name</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>💰 <strong>@($"{car.EstimatedPrice:C}")</strong></div>
+                                <div>
+                                    @if (car.Status == CarStatus.Available)
+                                    {
+                                        <span class="badge bg-success">Available</span>
+                                    }
+                                    else if (car.Status == CarStatus.Booked)
+                                    {
+                                        <span class="badge bg-warning text-dark">Booked</span>
+                                    }
+                                    else if (car.Status == CarStatus.Sold)
+                                    {
+                                        <span class="badge bg-danger">Sold</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                @if (car.Status == CarStatus.Available)
+                                {
+                                    <form asp-area="Employees" asp-controller="Bookings" asp-action="BookCar" method="post">
+                                        <input type="hidden" name="carId" value="@car.Id" />
+                                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">🛒 Book / Buy</button>
+                                    </form>
+                                }
+                                else if (car.Status == CarStatus.Booked && booking != null)
+                                {
+                                    <form asp-area="Employees" asp-controller="Bookings" asp-action="Details" method="get" class="d-grid">
+                                        <input type="hidden" name="id" value="@booking.Id" />
+                                        <button type="submit" class="btn btn-warning btn-sm w-100">📄 Booked Details</button>
+                                    </form>
+                                }
+                                else if (car.Status == CarStatus.Sold && sale != null)
+                                {
+                                    <a class="btn btn-danger btn-sm w-100"
+                                       href="@Url.Action("Details", "Sales", new { id = sale.Id })">
+                                        📄 Sold Details
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center mt-4">
+            🚫 No cars found matching your filters.
+        </div>
+    }
+</div>

@@ -1,13 +1,256 @@
-@{
-    Layout = "_Layout";
-}
+﻿@model CarShopManagmentSystem.Web.Models.ViewModels.HomeViewModel
 
-@{
-    ViewData["Title"] = "Home";
-}
-<div class="p-4 p-md-5 mb-4 bg-body-tertiary rounded-3">
-  <div class="container">
-    <h1 class="display-6">Welcome to Car Shop</h1>
-    <p class="lead">Browse cars, place 24h bookings.</p>
-  </div>
+<style>
+    body {
+        background: linear-gradient(to right, #f0f4f8, #e2eafc);
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container-custom {
+        max-width: 1600px;
+        margin: auto;
+        padding: 40px 20px;
+    }
+
+    /* تعديل الصف لعرض 3 سيارات */
+    .card-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .card {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+        background: linear-gradient(to bottom right, #ffffff, #f7f9fc);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+    .card-img-left {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+
+    .card-content {
+        padding: 20px;
+        z-index: 1;
+    }
+
+    .card-title {
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .brand-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .brand-logo {
+        height: 30px;
+        width: auto;
+        object-fit: contain;
+    }
+
+    .brand-name {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #555;
+    }
+
+    .card-content p {
+        margin: 8px 0;
+        font-size: 0.95rem;
+        color: #333;
+    }
+
+    .card-footer {
+        padding: 0 20px 20px;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 20px;
+        z-index: 3;
+    }
+
+    .btn-action {
+        background-color: transparent;
+        border: none;
+        font-size: 0.9rem;
+        cursor: pointer;
+        color: #007bff;
+        font-weight: bold;
+        transition: color 0.3s ease;
+    }
+
+        .btn-action:hover {
+            color: #0056b3;
+        }
+
+    .overlay {
+        position: absolute;
+        top: 200px;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 200px);
+        background-color: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 2;
+    }
+
+    .card:hover .overlay {
+        opacity: 1;
+    }
+
+    .view-details-btn {
+        font-weight: bold;
+        font-size: 1rem;
+        padding: 10px 20px;
+        border-radius: 8px;
+        background-color: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(4px);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        text-decoration: none;
+        color: black;
+        transition: background-color 0.3s ease;
+    }
+
+        .view-details-btn:hover {
+            background-color: #007bff;
+            color: white;
+        }
+</style>
+
+<script>
+    function likeCard(cardId) {
+        const likeCountSpan = document.querySelector(`#like-count-${cardId}`);
+        let count = parseInt(likeCountSpan.textContent);
+        likeCountSpan.textContent = count + 1;
+    }
+</script>
+
+<div class="container-custom">
+    <h2 class="text-center mb-4">🚘 Featured Cars</h2>
+
+    <div class="card-row">
+        @foreach (var car in Model.HomeCars)
+        {
+            var cardId = $"home-{car.Id}";
+            var statusEmoji = car.Status switch
+            {
+                CarShopManagmentSystem.Web.Models.CarStatus.Available => "✅ Available",
+                CarShopManagmentSystem.Web.Models.CarStatus.Booked => "⏳ Booked",
+                CarShopManagmentSystem.Web.Models.CarStatus.Sold => "❌ Sold",
+                _ => "❔ Unknown"
+            };
+            var logoPath = car.Manufacturer?.LogoPath ?? "/logos/no-logo.png";
+
+            <div class="card" id="card-@cardId">
+                <img src="@(car.Images?.FirstOrDefault()?.FilePath ?? "/logos/no-image.png")" class="card-img-left" />
+                <div class="card-content text-start">
+                    <h5 class="card-title text-primary">🚗 @car.Model (@car.Year)</h5>
+
+                    <div class="brand-info">
+                        <img src="@logoPath" class="brand-logo" alt="Logo" />
+                        <span class="brand-name">@car.Manufacturer?.Name</span>
+                    </div>
+
+                    <p>💰 <strong>@($"{car.EstimatedPrice:C}")</strong></p>
+                    <p>🚦 <strong>@statusEmoji</strong></p>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-action" onclick="likeCard('@cardId')">
+                        ❤️ Like (<span id="like-count-@cardId">10</span>)
+                    </button>
+                    <button class="btn-action" onclick="return false;">
+                        💬 Comment (<span id="comment-count-@cardId">25</span>)
+                    </button>
+                </div>
+                <div class="overlay">
+                    <a asp-controller="Cars"
+                       asp-action="Details"
+                       asp-route-id="@car.Id"
+                       asp-route-returnUrl="@Url.Action("Index", "Home")"
+                       class="btn btn-outline-primary d-inline-flex align-items-center px-4 py-2 shadow-sm"
+                       style="border-radius: 8px; font-weight: 500;">
+                        <i class="bi bi-eye me-2"></i> View Details
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+
+    <h2 class="text-center mb-4">🖼️ Gallery Cars</h2>
+
+    <div class="card-row">
+        @foreach (var car in Model.GalleryCars)
+        {
+            var cardId = $"gallery-{car.Id}";
+            var statusEmoji = car.Status switch
+            {
+                CarShopManagmentSystem.Web.Models.CarStatus.Available => "✅ Available",
+                CarShopManagmentSystem.Web.Models.CarStatus.Booked => "⏳ Booked",
+                CarShopManagmentSystem.Web.Models.CarStatus.Sold => "❌ Sold",
+                _ => "❔ Unknown"
+            };
+            var logoPath = car.Manufacturer?.LogoPath ?? "/logos/no-logo.png";
+
+            <div class="card" id="card-@cardId">
+                <img src="@(car.Images?.FirstOrDefault()?.FilePath ?? "/logos/no-image.png")" class="card-img-left" />
+                <div class="card-content text-start">
+                    <h5 class="card-title text-primary">🚗 @car.Model (@car.Year)</h5>
+
+                    <div class="brand-info">
+                        <img src="@logoPath" class="brand-logo" alt="Logo" />
+                        <span class="brand-name">@car.Manufacturer?.Name</span>
+                    </div>
+
+                    <p>💰 <strong>@($"{car.EstimatedPrice:C}")</strong></p>
+                    <p>🚦 <strong>@statusEmoji</strong></p>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-action" onclick="likeCard('@cardId')">
+                        ❤️ Like (<span id="like-count-@cardId">5</span>)
+                    </button>
+                    <button class="btn-action" onclick="return false;">
+                        💬 Comment (<span id="comment-count-@cardId">12</span>)
+                    </button>
+                </div>
+                <div class="overlay">
+                    <a asp-controller="Cars"
+                       asp-action="Details"
+                       asp-route-id="@car.Id"
+                       asp-route-returnUrl="@Url.Action("Index", "Home")"
+                       class="btn btn-outline-primary d-inline-flex align-items-center px-4 py-2 shadow-sm"
+                       style="border-radius: 8px; font-weight: 500;">
+                        <i class="bi bi-eye me-2"></i> View Details
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
 </div>

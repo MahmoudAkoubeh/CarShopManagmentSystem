@@ -4,14 +4,13 @@
 @{
     Layout = null;
 
-   
-    var nav = new[] {
-        new { Text = "Home",      Area = "",         Controller = "Home",     Action = "Index",   Icon = "bi-house-door" },
-        new { Text = "Gallery",   Area = "",         Controller = "Home",     Action = "Gallery", Icon = "bi-images" },
-        new { Text = "Admin",     Area = "Admin",    Controller = "Home",     Action = "Index",   Icon = "bi-speedometer2" },
-        new { Text = "Employees", Area = "Employees",Controller = "Home",     Action = "Index",   Icon = "bi-people" },
-        // مثال: رابط لسيارات الأدمن
-        // new { Text = "Cars",   Area = "Admin", Controller = "Cars", Action = "Index", Icon = "bi-car-front" },
+    var nav = new List<dynamic>
+    {
+        new { Text = "Home",          Area = "",      Controller = "Home",         Action = "Index",   Icon = "bi-house-door", Role = "" },
+        new { Text = "Gallery",       Area = "",      Controller = "Cars",         Action = "Gallery", Icon = "bi-images",    Role = "" },
+        new { Text = "Sales",         Area = "",      Controller = "Sales",         Action = "Index",   Icon = "bi-cash-stack", Role = "Employee" },
+        new { Text = "Admin",         Area = "Admin", Controller = "Home",         Action = "Index",   Icon = "bi-speedometer2", Role = "Admin" },
+        new { Text = "Employees",     Area = "Employees", Controller = "Home",      Action = "Index",   Icon = "bi-people", Role = "Employee" }
     };
 
     bool IsActive(string area, string controller, string action)
@@ -30,21 +29,20 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - Car Shop Managment System</title>
+    <title>@ViewData["Title"] - Car Shop Management System</title>
 
-    <!-- Bootstrap + Icons (CDN) -->
+    <!-- Bootstrap + Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="bg-body">
+<body class="d-flex flex-column min-vh-100 bg-body">
     <!-- Header -->
     <header class="navbar navbar-expand-lg shadow-sm gradient-header">
         <div class="container">
             <a class="navbar-brand fw-semibold d-flex align-items-center gap-2 text-white" asp-controller="Home" asp-action="Index">
                 <i class="bi bi-car-front-fill fs-4"></i>
-                <span>Car Shop Managment System</span>
+                <span>Car Shop Management System</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -54,13 +52,16 @@
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     @foreach (var item in nav)
                     {
-                        var active = IsActive(item.Area, item.Controller, item.Action) ? "active text-white" : "text-white-50 hover-white";
-                        <li class="nav-item">
-                            <a class="nav-link @active"
-                               asp-area="@item.Area" asp-controller="@item.Controller" asp-action="@item.Action">
-                                <i class="bi @item.Icon me-1"></i>@item.Text
-                            </a>
-                        </li>
+                        if (string.IsNullOrEmpty(item.Role) || User.IsInRole(item.Role))
+                        {
+                            var active = IsActive(item.Area, item.Controller, item.Action) ? "active text-white" : "text-white-50 hover-white";
+                            <li class="nav-item">
+                                <a class="nav-link @active"
+                                   asp-area="@item.Area" asp-controller="@item.Controller" asp-action="@item.Action">
+                                    <i class="bi @item.Icon me-1"></i>@item.Text
+                                </a>
+                            </li>
+                        }
                     }
                 </ul>
 
@@ -89,15 +90,15 @@
     </header>
 
     <!-- Main -->
-    <main class="container my-4">
+    <main class="container my-4 flex-grow-1">
         @RenderBody()
     </main>
 
     <!-- Footer -->
-    <footer class="border-top py-4 mt-5">
-        <div class="container d-flex flex-wrap justify-content-between align-items-center">
-            <span class="text-muted small">&copy; @DateTime.Now.Year Car Shop Managment System</span>
-            <ul class="nav small">
+    <footer class="border-top bg-light text-muted py-3 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
+            <span class="small">&copy; @DateTime.Now.Year Car Shop Management System</span>
+            <ul class="nav">
                 <li class="nav-item"><a class="nav-link px-2 text-muted" asp-controller="Home" asp-action="About">About</a></li>
                 <li class="nav-item"><a class="nav-link px-2 text-muted" asp-controller="Home" asp-action="Contact">Contact</a></li>
             </ul>

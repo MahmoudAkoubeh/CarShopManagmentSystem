@@ -1,0 +1,23 @@
+@model IEnumerable<CarShopManagmentSystem.Web.Models.Car>
+
+<h2>Cars</h2>
+
+<a class="btn btn-primary mb-3" href="@Url.Action("Create")">Add Car</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Model</th>
+            <th>Manufacturer</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var car in Model)
+        {
+            <tr>
+                <td>@car.Model</td>
+                <td>@car.Manufacturer?.Name</td>
+            </tr>
+        }
+    </tbody>
+</table>

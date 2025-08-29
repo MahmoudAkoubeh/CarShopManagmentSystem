@@ -17,7 +17,7 @@ namespace CarShopManagmentSystem.Web.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.8")
+                .HasAnnotation("ProductVersion", "9.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -129,11 +129,43 @@ namespace CarShopManagmentSystem.Web.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal?>("AskingPrice")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int?>("BodyType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CarModelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("CostPrice")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("EngineCapacityCc")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("EngineType")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("EstimatedPriceMax")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("EstimatedPriceMin")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("HasWarranty")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPosted")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsUsed")
                         .HasColumnType("bit");
@@ -158,6 +190,7 @@ namespace CarShopManagmentSystem.Web.Migrations
                         .HasColumnType("rowversion");
 
                     b.Property<decimal?>("SellingPrice")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Status")
@@ -165,12 +198,22 @@ namespace CarShopManagmentSystem.Web.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
+                    b.Property<int?>("SubBrandId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WarrantyMonths")
+                        .HasColumnType("int");
+
                     b.Property<int>("Year")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CarModelId");
+
                     b.HasIndex("ManufacturerId");
+
+                    b.HasIndex("SubBrandId");
 
                     b.ToTable("Cars");
                 });
@@ -200,6 +243,28 @@ namespace CarShopManagmentSystem.Web.Migrations
                     b.ToTable("CarImages");
                 });
 
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.CarModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SubBrandId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubBrandId");
+
+                    b.ToTable("CarModels");
+                });
+
             modelBuilder.Entity("CarShopManagmentSystem.Web.Models.Manufacturer", b =>
                 {
                     b.Property<int>("Id")
@@ -207,6 +272,10 @@ namespace CarShopManagmentSystem.Web.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("LogoPath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -233,6 +302,7 @@ namespace CarShopManagmentSystem.Web.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal?>("CostPriceSnapshot")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -242,16 +312,42 @@ namespace CarShopManagmentSystem.Web.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Profit")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("SalePrice")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CarId");
+
                     b.HasIndex("CreatedAt");
 
                     b.ToTable("Sales");
+                });
+
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.SubBrand", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ManufacturerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ManufacturerId");
+
+                    b.ToTable("SubBrands");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -391,15 +487,38 @@ namespace CarShopManagmentSystem.Web.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.Booking", b =>
+                {
+                    b.HasOne("CarShopManagmentSystem.Web.Models.Car", "Car")
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Car");
+                });
+
             modelBuilder.Entity("CarShopManagmentSystem.Web.Models.Car", b =>
                 {
+                    b.HasOne("CarShopManagmentSystem.Web.Models.CarModel", "CarModel")
+                        .WithMany()
+                        .HasForeignKey("CarModelId");
+
                     b.HasOne("CarShopManagmentSystem.Web.Models.Manufacturer", "Manufacturer")
                         .WithMany()
                         .HasForeignKey("ManufacturerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("CarShopManagmentSystem.Web.Models.SubBrand", "SubBrand")
+                        .WithMany()
+                        .HasForeignKey("SubBrandId");
+
+                    b.Navigation("CarModel");
+
                     b.Navigation("Manufacturer");
+
+                    b.Navigation("SubBrand");
                 });
 
             modelBuilder.Entity("CarShopManagmentSystem.Web.Models.CarImage", b =>
@@ -411,6 +530,39 @@ namespace CarShopManagmentSystem.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Car");
+                });
+
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.CarModel", b =>
+                {
+                    b.HasOne("CarShopManagmentSystem.Web.Models.SubBrand", "SubBrand")
+                        .WithMany("CarModels")
+                        .HasForeignKey("SubBrandId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SubBrand");
+                });
+
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.Sale", b =>
+                {
+                    b.HasOne("CarShopManagmentSystem.Web.Models.Car", "Car")
+                        .WithMany()
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Car");
+                });
+
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.SubBrand", b =>
+                {
+                    b.HasOne("CarShopManagmentSystem.Web.Models.Manufacturer", "Manufacturer")
+                        .WithMany("SubBrands")
+                        .HasForeignKey("ManufacturerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Manufacturer");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -467,6 +619,16 @@ namespace CarShopManagmentSystem.Web.Migrations
             modelBuilder.Entity("CarShopManagmentSystem.Web.Models.Car", b =>
                 {
                     b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.Manufacturer", b =>
+                {
+                    b.Navigation("SubBrands");
+                });
+
+            modelBuilder.Entity("CarShopManagmentSystem.Web.Models.SubBrand", b =>
+                {
+                    b.Navigation("CarModels");
                 });
 #pragma warning restore 612, 618
         }
